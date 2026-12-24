@@ -137,3 +137,27 @@ bookings.”; the day schedule — “Could not load the day schedule.”.
 
 Empty states: for a student — “No windows this week. A teacher publishes windows in advance — check
 back later”; in the day schedule — “No windows on this day”.
+
+## 7. Open state: a temporarily closed window (decision pending)
+
+The scenario “temporary closure of booking for a window with a reason” has no product rule yet; the
+questions for the owner are in `openspec/changes/temporary-window-closure/proposal.md`. No row is
+added to sections 1–4 until the owner decides: the map describes API states, it does not guess
+them. The gaps to fill after the decision:
+
+- **WindowHeader** has `open` and `cancelled` variants only; a temporarily closed window needs its
+  own variant (or status tag) and a place for the reason. `Window` has no field for either.
+- **Slots of a closed window.** Today the row `taken = false, bookable = false` maps every reason
+  to the `closed` variant, label “Booking closed”, legend “Less than 2 hours to the start”. That
+  legend would be wrong for a closed window. The new `Slot.blockReason` needs its own row with the
+  reason text (O-6 in the proposal), and the legend must follow `blockReason` instead of being
+  hardcoded in `student.html`.
+- **A student's active booking in a closed window** (if O-2 keeps bookings active): the active
+  card stays; whether it can be cancelled depends on the owner's answer.
+- **Errors.** A new `ErrorCode` (proposed `WINDOW_CLOSED`, O-5) needs a banner row: heading, body,
+  action and basis (the new clause or D-NN). Who sees the reason is O-6.
+- **Day schedule.** If O-7 keeps a closed window visible, the host/teacher rows need a status
+  distinct from `cancelled` and `free`.
+
+The rule stays: if the API returns a closed-window state before this map has a row, that is a
+defect of the design or of the contract — stop and ask the designer.

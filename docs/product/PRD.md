@@ -130,3 +130,8 @@ authorisation (D-12), multiple courses, delayed opening of booking.
    D-21: the threshold does not apply, but nobody books a slot that has started (`TOO_LATE`).
 5. ~~Does an active booking whose slot has already started block a new booking for the assignment?~~
    Closed by decision D-19: it does not.
+6. Temporary closure of booking for a window with a reason (“Booking closed”): REG-QUEUE-2 and
+   D-01–D-21 say nothing about it — who may close and reopen, what happens to active bookings,
+   whether the reason is visible, and the refusal code. This is not the “delayed opening of
+   booking” out of MVP; the open questions are in
+   `openspec/changes/temporary-window-closure/proposal.md` (O-1–O-10).

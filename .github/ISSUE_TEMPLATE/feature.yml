@@ -20,8 +20,8 @@ body:
     id: reglament
     attributes:
       label: Reglament basis
-      description: The §N.M clauses the behaviour rests on. If there is no such rule — write «requires a reglament change» and propose the wording of the clause.
-      placeholder: "§3.2, §4.1  — or —  requires a reglament change: «3.6. …»"
+      description: The §N.M clauses or owner decisions (D-NN) the behaviour rests on. If there is no such rule — write «requires a reglament change» and propose the wording of the clause; do not cite the draft REG-QUEUE-3 as the norm.
+      placeholder: "§3.2, §4.1 — or — D-19 — or — requires a reglament change: «3.6. …»"
     validations:
       required: true
   - type: textarea

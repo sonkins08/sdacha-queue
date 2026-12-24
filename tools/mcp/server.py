@@ -31,6 +31,7 @@ from tools.reglament import active_path  # noqa: E402
 PROTOCOL_VERSION = "2025-06-18"
 SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
+DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
 AGENTS = ROOT / "AGENTS.md"
 SKILL = ROOT / ".skills" / "rule-change" / "SKILL.md"
 
@@ -67,9 +68,16 @@ def resources() -> list[dict]:
     out.append({
         "uri": "contract://openapi",
         "name": f"OpenAPI contract {contract_version()}",
-        "description": "api/openapi.yaml — the single source of the request and response shape",
+        "description": "api/openapi.yaml - the single source of the request and response shape",
         "mimeType": "application/yaml",
     })
+    if DECISIONS.exists():
+        out.append({
+            "uri": "decisions://owner-decisions",
+            "name": "Owner decisions (D-NN)",
+            "description": "Product owner's decisions behind the reglament; D-NN references in specs and the contract",
+            "mimeType": "text/markdown",
+        })
     if AGENTS.exists():
         out.append({
             "uri": "agents://AGENTS.md",
@@ -101,6 +109,8 @@ def read_resource(uri: str) -> tuple[str, str]:
         return p.read_text(encoding="utf-8"), "text/markdown"
     if uri == "contract://openapi":
         return CONTRACT.read_text(encoding="utf-8"), "application/yaml"
+    if uri == "decisions://owner-decisions" and DECISIONS.exists():
+        return DECISIONS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "agents://AGENTS.md" and AGENTS.exists():
         return AGENTS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "skill://rule-change" and SKILL.exists():
@@ -124,8 +134,8 @@ TOOLS = [
     },
     {
         "name": "task_context",
-        "description": "The reglament clauses an issue text references: quoted ones only, "
-                       "not the whole reglament.",
+        "description": "The reglament clauses and owner decisions an issue text references: "
+                       "quoted ones only, not the whole documents.",
         "inputSchema": {
             "type": "object",
             "properties": {"issue_text": {"type": "string", "description": "The whole issue text"}},
@@ -158,9 +168,15 @@ def call_tool(name: str, args: dict) -> str:
 
         text = str(args.get("issue_text", ""))
         points = ai_context.cited_points(text)
-        if not points:
-            return "The text has no §N.M or D-NN references: name a reglament clause."
-        return ai_context.reg_excerpt(points)
+        decisions = ai_context.cited_decisions(text)
+        if not points and not decisions:
+            return "The text has no §N.M or D-NN references: name a reglament clause or an owner decision."
+        parts = []
+        if points:
+            parts.append(ai_context.reg_excerpt(points))
+        if decisions:
+            parts.append(ai_context.decision_excerpt(decisions))
+        return "\n".join(parts)
 
     if name == "check_refs":
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "check_refs.py")],

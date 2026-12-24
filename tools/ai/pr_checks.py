@@ -41,14 +41,19 @@ def main() -> int:
     files = git("diff", "--name-only", f"{a.base}...{a.head}").split()
     contract = "api/openapi.yaml" in files
     spec_change = any(f.startswith("openspec/changes/") for f in files)
+    spec_delta = any(f.startswith("openspec/changes/") and "/specs/" in f and f.endswith("/spec.md")
+                     for f in files)
     generated = [f for f in files if f.startswith(GENERATED)]
     errors, warnings, ok = [], [], []
 
     if contract and not spec_change:
         errors.append("`api/openapi.yaml` changed, but the PR has no `openspec/changes/<id>/`. "
                       "The AGENTS.md order: a spec change first, then the contract.")
+    elif contract and not spec_delta:
+        errors.append("`api/openapi.yaml` changed, but the PR has no spec delta under "
+                      "`openspec/changes/<id>/specs/<capability>/spec.md` - tasks alone are not a spec change.")
     elif contract:
-        ok.append("The contract changed together with an OpenSpec change.")
+        ok.append("The contract changed together with an OpenSpec spec delta.")
     if contract:
         old, new = version_at(a.base), version_at(a.head)
         if old == new:

@@ -57,3 +57,11 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+
+## Open questions (no owner decision yet)
+
+- **Temporary closure of booking for a window with a reason.** The reglament in force and D-01–D-21
+  do not define who may close and reopen a window, what happens to its active bookings, whether the
+  reason is visible, how a closed window differs from `WINDOW_CANCELLED` / `TOO_LATE`, and which
+  `ErrorCode` a booking attempt returns. The questions to the owner are O-1–O-10 in
+  `openspec/changes/temporary-window-closure/proposal.md`. No D-NN is assigned until the owner answers.
