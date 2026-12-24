@@ -64,6 +64,9 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
 - Do not add out-of-MVP features (waitlist, notifications, grades, auth) — see `docs/product/PRD.md`
   §6. Exception: issues labelled `practice` or `homework`, where the task and acceptance criteria are
   given in the issue text.
+- If a behaviour has no clause in the reglament edition in force and no D-NN yet: do not invent
+  one and do not rely on a draft edition (`REG-QUEUE-3`). Record the open questions in
+  `openspec/changes/<id>/proposal.md` and wait for the owner (`.skills/rule-change/SKILL.md`).
 - No secrets or API keys in code, logs or prompts.
 
 ## Don't

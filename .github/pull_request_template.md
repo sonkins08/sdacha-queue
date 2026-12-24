@@ -9,6 +9,7 @@
 ## Spec change
 
 - OpenSpec change: `openspec/changes/<id>/` (or «behaviour does not change»)
+- Norm: <!-- reglament clause §N.M or owner decision D-NN; if the rule is missing - proposal.md and «owner decision pending» -->
 - Contract `api/openapi.yaml`: <!-- fields, codes, version; «unchanged» -->
 - Generated code regenerated: <!-- backend/scripts/gen.sh, the frontend client -->
 

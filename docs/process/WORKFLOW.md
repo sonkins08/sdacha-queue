@@ -22,8 +22,10 @@ on its own.
    references exist, and adds AI questions to the author (the answer must match a JSON schema).
    Human: the author answers, the owner removes `needs-*` and takes the task into work.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
-   and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
-   in the PR.
+   and a spec delta. If the reglament has no clause for the behaviour yet (the issue is labelled
+   `needs-reglament-change`), only `proposal.md` with the questions for the owner is written; the
+   spec delta waits for the owner's clause or D-NN (`.skills/rule-change/SKILL.md`). Machine:
+   `openspec validate --strict`, `check_refs`. The reviewer approves it in the PR.
 3. **Design.** `design/screens/<screen>.html`, `design/state-map.md` («API field → component variant
    → text») and `design/DESIGN.md` — the developer with a design agent. Machine: `design` with
    `python3 design/check_contrast.py`; mockups and the audit — `npm run shoot` by hand. The reviewer
@@ -47,7 +49,9 @@ on its own.
 ## Rules for AI steps
 
 1. **Context follows the task, not the whole repository.** `tools/ai/context.py` assembles the
-   diff, `AGENTS.md`, the affected specs and only the quoted reglament clauses for a review.
+   diff, `AGENTS.md`, the affected specs (with a pending change delta) and only the quoted
+   reglament clauses and cited owner decisions for a review; triage gets the catalogues of the
+   clauses and of the decisions.
 2. **The answer is data that must match a schema.** `tools/ai/llm_step.py` validates the answer
    against `tools/ai/schemas/*.json`. An invalid answer is rejected and not published. A review
    point without a verbatim quote is dropped.
@@ -72,15 +76,17 @@ on its own.
 ## What blocks a merge
 
 Deterministic checks only: `design` (token contrast), `backend`, `frontend`, `docs-drift` (the
-deterministic part), the `checks` job in `ai-review`. The AI comment does not block: if it is right,
-the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
+deterministic part), the `checks` job in `ai-review` (`check_refs`, `openspec validate --strict`,
+`redocly lint`, `pr_checks`, `oasdiff`). The AI comment does not block: if it is right, the
+reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 
 ## A developer's personal workflow
 
 1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
 2. Ask the agent to draft `openspec/changes/<id>/` from the issue and the regulations; read
    `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking or
-   cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`.
+   cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`; if there is no
+   clause in force, stop at the proposal and take the open questions to the owner.
 3. Give the agent the task «tests from the scenarios first, show me the red run», then the
    implementation.
 4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a

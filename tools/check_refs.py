@@ -2,13 +2,14 @@
 """Traceability check: reglament → specs → contract.
 
 Checks:
-1. every §N.M reference in the specs, the PRD and the contract points to an existing clause of
-   the reglament edition in force;
-2. every OpenSpec requirement references a reglament clause or an owner decision (D-NN);
+1. every §N.M reference in the specs, the pending change files, the PRD and the contract points
+   to an existing clause of the reglament edition in force;
+2. every requirement in the specs and in the pending change deltas references a reglament clause
+   or an owner decision (D-NN), and every D-NN mention exists in owner-decisions.md;
 3. every error code from ErrorCode in the contract is mapped to a reglament clause or marked as
    technical (the table in the ErrorCode description);
-4. every error code mentioned in the specs exists in the contract, and vice versa — every
-   non-technical contract code is covered by at least one scenario.
+4. every error code mentioned in the specs or pending change deltas exists in the contract, and
+   vice versa — every non-technical contract code is covered by at least one scenario.
 
 Run: python3 tools/check_refs.py  (standard library only)
 """
@@ -23,6 +24,10 @@ sys.path.insert(0, str(ROOT))
 from tools.reglament import active_text, points  # noqa: E402
 
 SPECS = sorted((ROOT / "openspec" / "specs").glob("*/spec.md"))
+CHANGE_DIRS = sorted(p for p in (ROOT / "openspec" / "changes").iterdir()
+                     if p.is_dir() and p.name != "archive")
+CHANGE_FILES = sorted(p for d in CHANGE_DIRS for p in d.glob("**/*.md"))
+CHANGE_SPECS = [p for p in CHANGE_FILES if "specs" in p.parts and p.name == "spec.md"]
 CONTRACT = ROOT / "api" / "openapi.yaml"
 PRD = ROOT / "docs" / "product" / "PRD.md"
 DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
@@ -52,12 +57,15 @@ def main() -> int:
     errors: list[str] = []
 
     contract = CONTRACT.read_text(encoding="utf-8")
-    for path in [*SPECS, PRD, CONTRACT]:
-        for ref in sorted(cited(path.read_text(encoding="utf-8")) - valid):
+    for path in [*SPECS, *CHANGE_FILES, PRD, CONTRACT]:
+        text = path.read_text(encoding="utf-8")
+        for ref in sorted(cited(text) - valid):
             errors.append(f"{path.relative_to(ROOT)}: §{ref} is not in {reg_id}")
+        for ref in sorted(set(re.findall(r"\bD-\d+\b", text)) - decisions):
+            errors.append(f"{path.relative_to(ROOT)}: {ref} is not in owner-decisions.md")
 
     spec_codes: set[str] = set()
-    for spec in SPECS:
+    for spec in [*SPECS, *CHANGE_SPECS]:
         text = spec.read_text(encoding="utf-8")
         spec_codes |= set(re.findall(r"`\d{3} ([A-Z_]+)`", text))
         for block in re.split(r"^### Requirement: ", text, flags=re.M)[1:]:
@@ -86,8 +94,8 @@ def main() -> int:
 
     for e in errors:
         print("ERROR:", e)
-    print(f"{reg_id}: clauses {len(valid)}; specs {len(SPECS)}; error codes {len(codes)}; "
-          f"trace errors {len(errors)}")
+    print(f"{reg_id}: clauses {len(valid)}; specs {len(SPECS)}; change specs {len(CHANGE_SPECS)}; "
+          f"error codes {len(codes)}; trace errors {len(errors)}")
     return 1 if errors else 0
 
 
